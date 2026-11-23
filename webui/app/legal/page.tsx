@@ -4,7 +4,7 @@ import { BoardHeader } from '@/components/chan/BoardHeader';
 import { BoardsBar } from '@/components/chan/BoardsBar';
 import { PageFooter } from '@/components/chan/Chrome';
 import { ThemeRoot } from '@/components/chan/ThemeRoot';
-import { brandText, brandUrl, contactEmail, siteName, siteTitle } from '@/lib/site';
+import { brandText, brandUrl, contactEmail, siteName, siteTitle, snapshotsUrl } from '@/lib/site';
 import { multiboardTheme } from '@/lib/theme';
 import archive from '@/styles/archive.module.css';
 import home from '@/styles/5chan/home.module.css';
@@ -21,8 +21,8 @@ export const metadata: Metadata = {
 };
 
 /** One section, boxed like 5chan's home and rules boxes. */
-const Section = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section className={home.box}>
+const Section = ({ id, title, children }: { id?: string; title: string; children: ReactNode }) => (
+  <section id={id} className={home.box}>
     <div className={home.boxBar}>
       <h2>{title}</h2>
     </div>
@@ -78,6 +78,25 @@ export default function LegalPage() {
             </p>
           )}
         </Section>
+
+        {snapshotsUrl ? (
+          <Section id="snapshots" title="Snapshots">
+            <p>
+              A downloadable copy of this archive is published at{' '}
+              <a href={snapshotsUrl}>{snapshotsUrl}</a>: <code>comments.jsonl.gz</code> and{' '}
+              <code>communities.jsonl.gz</code> (gzip-compressed, one JSON object per line, in the
+              same shape as the API) and <code>manifest.json</code> with record counts and SHA-256
+              checksums. A snapshot holds only what this site serves: content pending approval is
+              left out, and removed, deleted or taken-down posts are tombstones without their
+              content.
+            </p>
+            <p>
+              The snapshot is regenerated daily and whenever a takedown request is honored. Each new
+              snapshot replaces the previous one, which is deleted, so redacted content does not stay
+              downloadable here. Copies downloaded earlier are outside this site&apos;s control.
+            </p>
+          </Section>
+        ) : null}
 
         <Section title="Media">
           <p>

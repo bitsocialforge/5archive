@@ -240,6 +240,10 @@ takedown mechanism on top:
   by adding its CID to `config/blocklist.json`. The takedown contact and
   instructions are published on the site's `/legal` page (rendered from the
   webui's `CONTACT_EMAIL` env, linked in the footer).
+- **Snapshots follow the same rules.** The downloadable snapshot at
+  `api.5archive.org/snapshots/latest/` holds only what the API serves. It is
+  regenerated daily, and a blocklist change unpublishes it and generates a new
+  one (see [DEPLOY.md](DEPLOY.md) §6).
 
 ### Blocklist format
 

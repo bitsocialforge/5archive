@@ -19,6 +19,7 @@ import { threadGraph } from '@/lib/jsonld';
 import { embeddedNumbers, postView } from '@/lib/post';
 import { boardTheme } from '@/lib/theme';
 import { threadLinks } from '@/lib/thread';
+import { threadStatus, type ThreadStatus } from '@/lib/thread-status';
 import type { Comment, Thread as ThreadData } from '@/lib/types';
 
 // Threads are archived content: cache the page, revalidate for late replies.
@@ -101,11 +102,14 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
+const STATUS_LABEL: Record<ThreadStatus, string | null> = { live: null, archived: 'Archived', deleted: 'Deleted' };
+
 /** 5chan's PostPageStats: "Archived / 12 / 3" — replies, then replies with links. */
-function Stats({ archived, replies, links }: { archived: boolean; replies: number; links: number }) {
+function Stats({ status, replies, links }: { status: ThreadStatus; replies: number; links: number }) {
+  const label = STATUS_LABEL[status];
   return (
     <span>
-      {archived ? 'Archived / ' : null}
+      {label ? `${label} / ` : null}
       <span title="Replies">{replies}</span> / <span title="Links">{links}</span>
     </span>
   );
@@ -129,7 +133,7 @@ export default async function ThreadPage({ params }: Params) {
   const links = threadLinks(op, views, new Set([post.cid, ...replies.map((r) => r.cid)]));
   const linkCount = views.filter((v) => v.media).length;
   const board = boardPath(post.community_address);
-  const archived = post.archived === 1;
+  const status = threadStatus(post);
 
   const navLeft = (
     <>
@@ -167,7 +171,7 @@ export default async function ThreadPage({ params }: Params) {
             <Bracket href="#bottom">Bottom</Bracket>
           </>
         }
-        right={<Stats archived={archived} replies={replies.length} links={linkCount} />}
+        right={<Stats status={status} replies={replies.length} links={linkCount} />}
         mobile={
           <>
             <Link className="button" href={board}>
@@ -204,7 +208,7 @@ export default async function ThreadPage({ params }: Params) {
               <UpstreamThreadEnd post={post} code={code} />
             </div>
             <div className={footerStyles.threadRight}>
-              <Stats archived={archived} replies={replies.length} links={linkCount} />
+              <Stats status={status} replies={replies.length} links={linkCount} />
             </div>
           </div>
         }

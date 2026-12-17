@@ -5,6 +5,7 @@ import { UpstreamBoardForm } from '@/components/Upstream';
 import { threadPath } from '@/lib/directories';
 import { excerpt } from '@/lib/format';
 import { postView, thumbnailSize, type PostView } from '@/lib/post';
+import { threadStatus } from '@/lib/thread-status';
 import type { Theme } from '@/lib/theme';
 import type { Comment } from '@/lib/types';
 import archive from '@/styles/archive.module.css';
@@ -61,13 +62,15 @@ function Teaser({ view }: { view: PostView }) {
 /** 5chan's CatalogPost, with the OP comment shown (5chan's default). */
 function CatalogPost({ post }: { post: Comment }) {
   const view = postView(post);
+  const status = threadStatus(post);
   const href = threadPath(post);
   const hasThumbnail = !view.tombstone && (view.spoiler || Boolean(view.media?.thumbnail) || view.media?.type === 'video');
   const icons = (
     <div className={styles.threadIcons}>
       {view.pinned ? <span className={styles.stickyIcon} title="Sticky" /> : null}
       {view.locked ? <span className={styles.closedIcon} title="Closed" /> : null}
-      {post.archived ? <span className={styles.archivedIcon} title="Archived" /> : null}
+      {status === 'archived' ? <span className={styles.archivedIcon} title="Archived" /> : null}
+      {status === 'deleted' ? <span className={styles.deletedIcon} title="Deleted" /> : null}
     </div>
   );
 

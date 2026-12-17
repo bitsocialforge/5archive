@@ -21,6 +21,8 @@ const health = { status: 'ok', site: 'archive', communities: 1, posts: 1, replie
 test('accepts indexer records, extra fields and nullable redacted rows', () => {
   assert.ok(isCommunity({ ...community, safe_for_work: null }));
   assert.ok(isComment({ ...post, nsfw: 0, raw: null, pending_approval: 0 }));
+  assert.ok(isComment({ ...post, upstream_archived: 0, last_seen_at: 1_700_000_002 }));
+  assert.ok(isComment({ ...post, upstream_archived: 1, last_seen_at: null }));
   for (const state of ['removed', 'deleted', 'takedown']) {
     assert.ok(isComment({ ...post, [state]: 1, title: null, content: null, raw: null }));
   }
@@ -32,7 +34,8 @@ test('accepts indexer records, extra fields and nullable redacted rows', () => {
 
 test('rejects malformed nested data and invalid moderation flags', () => {
   for (const value of [null, [], {}, { ...post, removed: '0' }, { ...post, deleted: 2 },
-    { ...post, timestamp: NaN }, { ...post, raw: {} }, { ...post, nsfw: undefined }]) {
+    { ...post, timestamp: NaN }, { ...post, raw: {} }, { ...post, nsfw: undefined },
+    { ...post, upstream_archived: 2 }, { ...post, last_seen_at: 'yesterday' }]) {
     assert.equal(isComment(value), false);
   }
   assert.equal(isCommunity({ ...community, post_count: '1' }), false);

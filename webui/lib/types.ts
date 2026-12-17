@@ -34,6 +34,13 @@ export interface Comment {
   indexed_at: number;
   /** 1 when the thread is no longer live upstream (served from the archive). */
   archived: 0 | 1;
+  /**
+   * 1 when the board itself archived the comment, 0 when it never said so
+   * (see lib/thread-status.ts). Older engines omit it.
+   */
+  upstream_archived?: 0 | 1;
+  /** When a crawl last found the comment on its board. Older engines omit it. */
+  last_seen_at?: number | null;
   /** Tombstones: removed (mod) / deleted (author) — content fields come back null. */
   removed: 0 | 1;
   deleted: 0 | 1;

@@ -8,6 +8,7 @@ import {
   upstreamDirectoryUrl,
   upstreamThreadUrl,
 } from '@/lib/upstream';
+import { threadStatus } from '@/lib/thread-status';
 import type { Comment } from '@/lib/types';
 import archive from '@/styles/archive.module.css';
 
@@ -71,29 +72,39 @@ function PostFormLink({ href, label }: { href: string; label: string }) {
  * resolves.
  */
 export function UpstreamThreadForm({ post, code }: { post: Comment; code: string }) {
-  if (!hasUpstream) {
-    return isLiveUpstream(post) ? null : (
-      <div className={archive.closed}>
-        Thread archived.
-        <br />
-        You may not reply anymore.
-      </div>
-    );
-  }
-
   if (isLiveUpstream(post)) {
-    return <PostFormLink href={upstreamThreadUrl(post)} label={`Post a Reply on ${upstreamName}`} />;
+    return hasUpstream ? <PostFormLink href={upstreamThreadUrl(post)} label={`Post a Reply on ${upstreamName}`} /> : null;
   }
 
+  const deleted = threadStatus(post) === 'deleted';
   return (
     <div className={archive.closed}>
-      Thread archived.
+      {deleted ? `Thread deleted${hasUpstream ? ` from ${upstreamName}` : ''}.` : 'Thread archived.'}
       <br />
       You may not reply anymore.
-      <br />
-      {/* Same tab: the point is to leave. */}
-      [<a href={upstreamBoardUrl(post.community_address)}>Go to /{code}/ on {upstreamName}<Out /></a>]
+      {deleted ? <DeletedNote post={post} /> : null}
+      {hasUpstream ? (
+        <>
+          <br />
+          {/* Same tab: the point is to leave. */}
+          [<a href={upstreamBoardUrl(post.community_address)}>Go to /{code}/ on {upstreamName}<Out /></a>]
+        </>
+      ) : null}
     </div>
+  );
+}
+
+/**
+ * Under "Thread deleted.": when the thread was last seen on its board, and the
+ * FAQ entry on how deleted differs from archived.
+ */
+function DeletedNote({ post }: { post: Comment }) {
+  const board = hasUpstream ? upstreamName : 'its board';
+  return (
+    <span className={archive.closedNote}>
+      {post.last_seen_at ? `Last seen on ${board} ${formatDate(post.last_seen_at)}. ` : null}
+      {siteName} kept this copy. [<Link href="/faq#archived-or-deleted">Why?</Link>]
+    </span>
   );
 }
 

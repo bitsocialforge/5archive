@@ -16,6 +16,18 @@ test('the loopback address a mirror fetches from is never shown', () => {
   assert.equal(publicApiUrl('https://api.5chan.localhost'), null);
 });
 
+test('IP addresses and names that only resolve inside a network are never shown', () => {
+  assert.equal(publicApiUrl('https://192.168.1.10:4000'), null);
+  assert.equal(publicApiUrl('https://10.0.0.5'), null);
+  assert.equal(publicApiUrl('https://0x7f000001'), null);
+  assert.equal(publicApiUrl('https://203.0.113.7'), null);
+  assert.equal(publicApiUrl('https://[2001:db8::1]:4000'), null);
+  assert.equal(publicApiUrl('https://indexer:4000'), null);
+  assert.equal(publicApiUrl('https://api.corp.internal'), null);
+  assert.equal(publicApiUrl('https://archive.local'), null);
+  assert.equal(publicApiUrl('https://router.home.arpa'), null);
+});
+
 test('plain http and unparsable values are not shown', () => {
   assert.equal(publicApiUrl('http://api.example.org'), null);
   assert.equal(publicApiUrl('not a url'), null);

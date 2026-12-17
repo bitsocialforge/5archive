@@ -25,17 +25,24 @@ async function get<T>(path: string, isExpected: (value: unknown) => value is T, 
 
 export const apiBase = BASE;
 
+// Names that only resolve inside a network: never the address a visitor uses.
+const PRIVATE_SUFFIXES = ['.localhost', '.local', '.internal', '.lan', '.home.arpa'];
+
 /**
- * `base` if a visitor can open it too: an https URL on a host other than this
- * machine. INDEXER_API is the address this server fetches from, which on a
- * mirror is often http://127.0.0.1:4000 and must never be shown as a link.
+ * `base` if a visitor can open it too: an https URL on a public domain name.
+ * INDEXER_API is the address this server fetches from, which on a mirror is
+ * often http://127.0.0.1:4000 and must never be shown as a link. IP literals
+ * are never shown either: a public API is served under a domain name, and a
+ * private address (192.168.x.x, 10.x.x.x) would be just as dead for visitors.
  */
 export function publicApiUrl(base: string): string | null {
   try {
     const { protocol, hostname } = new URL(base);
-    const loopback =
-      hostname === 'localhost' || hostname.endsWith('.localhost') || hostname.startsWith('127.') || hostname === '[::1]';
-    return protocol === 'https:' && !loopback ? base.replace(/\/+$/, '') : null;
+    // WHATWG URL normalises IPv4 forms to dotted decimal and brackets IPv6.
+    const ipLiteral = hostname.startsWith('[') || /^\d+\.\d+\.\d+\.\d+$/.test(hostname);
+    const privateName =
+      hostname === 'localhost' || !hostname.includes('.') || PRIVATE_SUFFIXES.some((suffix) => hostname.endsWith(suffix));
+    return protocol === 'https:' && !ipLiteral && !privateName ? base.replace(/\/+$/, '') : null;
   } catch {
     return null;
   }

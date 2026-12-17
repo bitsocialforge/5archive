@@ -11,7 +11,8 @@ import { adHocDirectory, directoryForAddress, threadPath } from '@/lib/directori
 import { excerpt } from '@/lib/format';
 import { siteGraph } from '@/lib/jsonld';
 import { postView } from '@/lib/post';
-import { siteDescription, siteName, upstreamName, upstreamUrl } from '@/lib/site';
+import { siteDescription, siteName, snapshotsUrl, upstreamName, upstreamUrl } from '@/lib/site';
+import { snapshotBase } from '@/lib/snapshot';
 import { multiboardTheme } from '@/lib/theme';
 import { hasUpstream } from '@/lib/upstream';
 import type { Comment, Community } from '@/lib/types';
@@ -141,6 +142,34 @@ function BoardsBox({ communities }: { communities: Community[] }) {
   );
 }
 
+/**
+ * Right under "What is 5archive?": the whole archive as one download, and how to
+ * run a copy. The more copies exist, the fewer threads can be lost.
+ */
+function DownloadBox() {
+  const base = snapshotsUrl ? snapshotBase(snapshotsUrl) : '';
+  return (
+    <div className={styles.box}>
+      <div className={styles.boxBar}>
+        <h2 className="capitalize">Download the archive</h2>
+      </div>
+      <div className={`${styles.boxContent} ${archive.downloadBox}`}>
+        {base ? (
+          <>
+            Every board, thread and reply on {siteName} is one download, updated daily:{' '}
+            <a href={`${base}comments.jsonl.gz`}>comments.jsonl.gz</a>,{' '}
+            <a href={`${base}communities.jsonl.gz`}>communities.jsonl.gz</a> and{' '}
+            <a href={`${base}manifest.json`}>manifest.json</a>.{' '}
+          </>
+        ) : null}
+        Anyone can run their own copy of {siteName}. The <Link href="/faq#download">FAQ</Link> explains how to{' '}
+        {base ? 'download and check the files, and how to ' : ''}
+        <Link href="/faq#run-your-own">set up your own archive</Link>.
+      </div>
+    </div>
+  );
+}
+
 function PopularThread({ post }: { post: Comment }) {
   const view = postView(post);
   const dir = directoryForAddress(post.community_address);
@@ -204,6 +233,8 @@ export default async function Home() {
             <UpstreamIntro />
           </div>
         </div>
+
+        <DownloadBox />
 
         {!health ? (
           <ApiDown />

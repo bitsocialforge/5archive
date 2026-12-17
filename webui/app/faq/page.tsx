@@ -82,14 +82,16 @@ function Download({ manifest }: { manifest: SnapshotManifest | null }) {
         <code>jq</code>):
       </p>
       <pre className={archive.command}>
-        {`curl -O ${base}comments.jsonl.gz
-curl -O ${base}communities.jsonl.gz
-curl -O ${base}manifest.json
+        {`mkdir snapshot-$(date -u +%F) && cd snapshot-$(date -u +%F)
+curl -fO ${base}comments.jsonl.gz
+curl -fO ${base}communities.jsonl.gz
+curl -fO ${base}manifest.json
 jq -r '.files | to_entries[] | "\\(.value.sha256)  \\(.key)"' manifest.json | sha256sum -c - && gunzip -c comments.jsonl.gz | head -n 1`}
       </pre>
       <p>
-        Each new snapshot replaces the previous one, so download it on a schedule if you want to
-        keep a history. Posts removed by moderators, deleted by their authors or taken down on
+        Each new snapshot replaces the previous one on the server, so to keep a history, run these
+        commands on a schedule: each run downloads into a new dated folder and leaves the earlier
+        ones alone. Keep a folder only if the check reports OK for both files. Posts removed by moderators, deleted by their authors or taken down on
         request are kept as empty placeholders, as they are on this site (see{' '}
         <Link href="/legal#snapshots">Legal</Link>).
       </p>

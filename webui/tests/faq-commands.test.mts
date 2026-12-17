@@ -16,6 +16,17 @@ test("the FAQ's setup commands use the API port docker-compose.yml binds", () =>
   assert.deepEqual([...ports], [port]);
 });
 
+test('the snapshot download commands stop at the first failure', () => {
+  // Pasted into a shell, each line is its own command. A line that does not end
+  // in && would still run after a failed mkdir and write into whatever folder
+  // the shell is in, over an earlier copy.
+  const block = faq.match(/\{`(d=snapshot-[\s\S]*?)`\}/)?.[1];
+  assert.ok(block, 'the FAQ has the snapshot download commands');
+  const lines = block.split('\n');
+  assert.ok(lines.length > 1);
+  for (const line of lines.slice(0, -1)) assert.match(line, /&&$/, line);
+});
+
 test('the env file the FAQ tells readers to copy exists', () => {
   assert.match(faq, /cp \.env\.example \.env/);
   assert.ok(existsSync(new URL('.env.example', root)));

@@ -82,10 +82,10 @@ function Download({ manifest }: { manifest: SnapshotManifest | null }) {
         <code>jq</code>):
       </p>
       <pre className={archive.command}>
-        {`mkdir snapshot-$(date -u +%F) && cd snapshot-$(date -u +%F)
-curl -fO ${base}comments.jsonl.gz
-curl -fO ${base}communities.jsonl.gz
-curl -fO ${base}manifest.json
+        {`d=snapshot-$(date -u +%F) && mkdir "$d" && cd "$d" &&
+curl -fO ${base}comments.jsonl.gz &&
+curl -fO ${base}communities.jsonl.gz &&
+curl -fO ${base}manifest.json &&
 jq -r '.files | to_entries[] | "\\(.value.sha256)  \\(.key)"' manifest.json | sha256sum -c - && gunzip -c comments.jsonl.gz | head -n 1`}
       </pre>
       <p>

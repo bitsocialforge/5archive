@@ -15,7 +15,7 @@ import {
   type PostView,
 } from '@/lib/post';
 import type { ThreadLinks } from '@/lib/thread';
-import { threadStatus } from '@/lib/thread-status';
+import { goneLabel, threadStatus } from '@/lib/thread-status';
 import archive from '@/styles/archive.module.css';
 import styles from '@/styles/5chan/post.module.css';
 import { Markdown, QuoteLink } from './Markdown';
@@ -123,10 +123,10 @@ const STATUS_ICON = {
     // Also an older engine's archived thread, whose upstream status is unknown.
     title: 'Archived — no longer live upstream, preserved by this archive',
   },
-  deleted: {
-    src: '/assets/icons/deleted.svg',
-    alt: 'Deleted',
-    title: 'Deleted — it left its board without being archived; preserved by this archive',
+  gone: {
+    src: '/assets/icons/gone.svg',
+    alt: goneLabel,
+    title: `${goneLabel} — it left without being archived; preserved by this archive`,
   },
 } as const;
 

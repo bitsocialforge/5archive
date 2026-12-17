@@ -12,8 +12,8 @@ test('a thread the board archived before it left stays archived', () => {
   assert.equal(threadStatus({ archived: 1, upstream_archived: 1 }), 'archived');
 });
 
-test('a thread that left its board without being archived is deleted', () => {
-  assert.equal(threadStatus({ archived: 1, upstream_archived: 0 }), 'deleted');
+test('a thread that left its board without being archived is gone', () => {
+  assert.equal(threadStatus({ archived: 1, upstream_archived: 0 }), 'gone');
 });
 
 test('an engine that omits upstream_archived keeps the archived label', () => {

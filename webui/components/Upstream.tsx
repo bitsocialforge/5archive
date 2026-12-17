@@ -8,7 +8,7 @@ import {
   upstreamDirectoryUrl,
   upstreamThreadUrl,
 } from '@/lib/upstream';
-import { threadStatus } from '@/lib/thread-status';
+import { goneFrom, threadStatus } from '@/lib/thread-status';
 import type { Comment } from '@/lib/types';
 import archive from '@/styles/archive.module.css';
 
@@ -76,13 +76,13 @@ export function UpstreamThreadForm({ post, code }: { post: Comment; code: string
     return hasUpstream ? <PostFormLink href={upstreamThreadUrl(post)} label={`Post a Reply on ${upstreamName}`} /> : null;
   }
 
-  const deleted = threadStatus(post) === 'deleted';
+  const gone = threadStatus(post) === 'gone';
   return (
     <div className={archive.closed}>
-      {deleted ? `Thread deleted${hasUpstream ? ` from ${upstreamName}` : ''}.` : 'Thread archived.'}
+      {gone ? `Thread no longer on ${goneFrom}.` : 'Thread archived.'}
       <br />
       You may not reply anymore.
-      {deleted ? <DeletedNote post={post} /> : null}
+      {gone ? <GoneNote post={post} /> : null}
       {hasUpstream ? (
         <>
           <br />
@@ -95,15 +95,14 @@ export function UpstreamThreadForm({ post, code }: { post: Comment; code: string
 }
 
 /**
- * Under "Thread deleted.": when the thread was last seen on its board, and the
- * FAQ entry on how deleted differs from archived.
+ * Under "Thread no longer on 5chan.": when the thread was last seen on its
+ * board, and the FAQ entry on how that differs from archived.
  */
-function DeletedNote({ post }: { post: Comment }) {
-  const board = hasUpstream ? upstreamName : 'its board';
+function GoneNote({ post }: { post: Comment }) {
   return (
     <span className={archive.closedNote}>
-      {post.last_seen_at ? `Last seen on ${board} ${formatDate(post.last_seen_at)}. ` : null}
-      {siteName} kept this copy. [<Link href="/faq#archived-or-deleted">Why?</Link>]
+      {post.last_seen_at ? `Last seen on ${goneFrom} ${formatDate(post.last_seen_at)}. ` : null}
+      {siteName} kept this copy. [<Link href="/faq#archived-or-gone">Why?</Link>]
     </span>
   );
 }

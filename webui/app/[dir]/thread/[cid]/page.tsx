@@ -19,8 +19,9 @@ import { threadGraph } from '@/lib/jsonld';
 import { embeddedNumbers, postView } from '@/lib/post';
 import { boardTheme } from '@/lib/theme';
 import { threadLinks } from '@/lib/thread';
-import { threadStatus, type ThreadStatus } from '@/lib/thread-status';
+import { goneLabel, threadStatus, type ThreadStatus } from '@/lib/thread-status';
 import type { Comment, Thread as ThreadData } from '@/lib/types';
+import archive from '@/styles/archive.module.css';
 
 // Threads are archived content: cache the page, revalidate for late replies.
 export const revalidate = 5;
@@ -102,14 +103,15 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
-const STATUS_LABEL: Record<ThreadStatus, string | null> = { live: null, archived: 'Archived', deleted: 'Deleted' };
+const STATUS_LABEL: Record<ThreadStatus, string | null> = { live: null, archived: 'Archived', gone: goneLabel };
 
 /** 5chan's PostPageStats: "Archived / 12 / 3" — replies, then replies with links. */
 function Stats({ status, replies, links }: { status: ThreadStatus; replies: number; links: number }) {
   const label = STATUS_LABEL[status];
   return (
     <span>
-      {label ? `${label} / ` : null}
+      {/* The board-buttons bar capitalizes each word; the label keeps its own casing. */}
+      {label ? <span className={archive.statsLabel}>{label} / </span> : null}
       <span title="Replies">{replies}</span> / <span title="Links">{links}</span>
     </span>
   );

@@ -9,6 +9,7 @@ import { formatDate } from '@/lib/format';
 import { publicApiBase } from '@/lib/api';
 import { hasUpstream, siteName, siteTitle, snapshotsUrl, upstreamName } from '@/lib/site';
 import { formatBytes, getSnapshotManifest, snapshotBase, type SnapshotManifest } from '@/lib/snapshot';
+import { goneFrom, goneLabel } from '@/lib/thread-status';
 import { multiboardTheme } from '@/lib/theme';
 import archive from '@/styles/archive.module.css';
 
@@ -17,7 +18,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: { absolute: `FAQ · ${siteTitle}` },
-  description: `Download the whole ${siteName} archive, run your own copy, and what archived and deleted threads mean.`,
+  description: `Download the whole ${siteName} archive, run your own copy, and what the thread labels mean.`,
   alternates: { canonical: '/faq' },
   openGraph: { url: '/faq' },
 };
@@ -177,10 +178,11 @@ INDEXER_API=http://127.0.0.1:4000 npm start`}
 
 // What upstream boards do (the 48-hour purge, the December upgrade) is only
 // stated on an instance that names its upstream; a plain indexer stays neutral.
-function ArchivedOrDeleted() {
-  const board = hasUpstream ? upstreamName : 'its board';
+function ArchivedOrGone() {
+  const board = goneFrom;
   return (
-    <InfoBox id="archived-or-deleted" title="Why is a thread marked Archived or Deleted?">
+    // The box bar title-cases its heading, so the labels stay in the body as written.
+    <InfoBox id="archived-or-gone" title="What do the thread labels mean?">
       <p>
         <b>Archived</b>: {board} archived the thread.
         {hasUpstream ? (
@@ -193,9 +195,11 @@ function ArchivedOrDeleted() {
         The copy here stays.
       </p>
       <p>
-        <b>Deleted</b>: the thread left {board} without being archived first. A moderator purged it,
-        the board has no archive and deletes threads instead, or a Bitsocial software upgrade
-        removed it.
+        <b>{goneLabel}</b>: the thread dropped out of {board}&apos;s thread list without being
+        archived first. That happens when a moderator removes or purges it, its author deletes it,
+        the board deletes threads instead of archiving them, or a Bitsocial software upgrade drops
+        it, and {siteName} cannot tell which from the outside. A thread a moderator only removed can
+        be restored, and then it shows as live here again.
         {hasUpstream ? (
           <>
             {' '}
@@ -229,7 +233,7 @@ export default async function FaqPage() {
       <article className={archive.page}>
         <Download manifest={manifest} />
         <RunYourOwn />
-        <ArchivedOrDeleted />
+        <ArchivedOrGone />
       </article>
       <PageFooter />
     </ThemeRoot>

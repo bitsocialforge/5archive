@@ -5,7 +5,7 @@ import { UpstreamBoardForm } from '@/components/Upstream';
 import { threadPath } from '@/lib/directories';
 import { excerpt } from '@/lib/format';
 import { postView, thumbnailSize, type PostView } from '@/lib/post';
-import { threadStatus } from '@/lib/thread-status';
+import { goneLabel, threadStatus } from '@/lib/thread-status';
 import type { Theme } from '@/lib/theme';
 import type { Comment } from '@/lib/types';
 import archive from '@/styles/archive.module.css';
@@ -70,7 +70,7 @@ function CatalogPost({ post }: { post: Comment }) {
       {view.pinned ? <span className={styles.stickyIcon} title="Sticky" /> : null}
       {view.locked ? <span className={styles.closedIcon} title="Closed" /> : null}
       {status === 'archived' ? <span className={styles.archivedIcon} title="Archived" /> : null}
-      {status === 'deleted' ? <span className={styles.deletedIcon} title="Deleted" /> : null}
+      {status === 'gone' ? <span className={styles.goneIcon} title={goneLabel} /> : null}
     </div>
   );
 

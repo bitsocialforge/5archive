@@ -73,8 +73,8 @@
   background-size: 16px 16px;
 }
 
-.threadIcons .deletedIcon {
-  background-image: url("/assets/icons/deleted.svg");
+.threadIcons .goneIcon {
+  background-image: url("/assets/icons/gone.svg");
 }
 
 .mediaWrapper {

@@ -242,3 +242,8 @@
 .downloadBox {
   padding-bottom: 0.5em;
 }
+
+/* Thread stats label ("No longer on 5chan"), inside 5chan's capitalized board-buttons bar. */
+.statsLabel {
+  text-transform: none;
+}

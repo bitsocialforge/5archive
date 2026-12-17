@@ -40,7 +40,11 @@ export function parseSnapshotManifest(value: unknown, baseUrl: string): Snapshot
 export async function getSnapshotManifest(): Promise<SnapshotManifest | null> {
   if (!snapshotsUrl) return null;
   try {
-    const res = await fetch(new URL('manifest.json', snapshotBase(snapshotsUrl)), { next: { revalidate: 3600 } });
+    // Bounded: a slow snapshot host must not hold up the rest of the FAQ.
+    const res = await fetch(new URL('manifest.json', snapshotBase(snapshotsUrl)), {
+      next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(5000),
+    });
     if (!res.ok) return null;
     return parseSnapshotManifest(await res.json(), snapshotsUrl);
   } catch {

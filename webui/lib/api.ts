@@ -25,6 +25,25 @@ async function get<T>(path: string, isExpected: (value: unknown) => value is T, 
 
 export const apiBase = BASE;
 
+/**
+ * `base` if a visitor can open it too: an https URL on a host other than this
+ * machine. INDEXER_API is the address this server fetches from, which on a
+ * mirror is often http://127.0.0.1:4000 and must never be shown as a link.
+ */
+export function publicApiUrl(base: string): string | null {
+  try {
+    const { protocol, hostname } = new URL(base);
+    const loopback =
+      hostname === 'localhost' || hostname.endsWith('.localhost') || hostname.startsWith('127.') || hostname === '[::1]';
+    return protocol === 'https:' && !loopback ? base.replace(/\/+$/, '') : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The API's public address, or null when this instance has none to show. */
+export const publicApiBase = publicApiUrl(BASE);
+
 export const getHealth = () => get('/api/health', isHealth, 60);
 export const getCommunities = (revalidate = 5) => get('/api/communities', isCommunities, revalidate);
 export const getCommunity = (address: string, revalidate = 5) =>

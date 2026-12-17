@@ -120,7 +120,8 @@ const STATUS_ICON = {
   archived: {
     src: '/assets/icons/archived.gif',
     alt: 'Archived',
-    title: 'Archived — its board archived it; preserved by this archive',
+    // Also an older engine's archived thread, whose upstream status is unknown.
+    title: 'Archived — no longer live upstream, preserved by this archive',
   },
   deleted: {
     src: '/assets/icons/deleted.svg',

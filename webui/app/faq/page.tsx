@@ -6,8 +6,8 @@ import { PageFooter } from '@/components/chan/Chrome';
 import { InfoBox } from '@/components/chan/InfoBox';
 import { ThemeRoot } from '@/components/chan/ThemeRoot';
 import { formatDate } from '@/lib/format';
-import { apiBase } from '@/lib/api';
-import { siteName, siteTitle, snapshotsUrl, upstreamName } from '@/lib/site';
+import { publicApiBase } from '@/lib/api';
+import { hasUpstream, siteName, siteTitle, snapshotsUrl, upstreamName } from '@/lib/site';
 import { formatBytes, getSnapshotManifest, snapshotBase, type SnapshotManifest } from '@/lib/snapshot';
 import { multiboardTheme } from '@/lib/theme';
 import archive from '@/styles/archive.module.css';
@@ -77,13 +77,14 @@ function Download({ manifest }: { manifest: SnapshotManifest | null }) {
       <SnapshotFiles manifest={manifest} base={base} />
       <p>
         Each file is gzip-compressed JSON Lines: one record per line, in the same shape as the{' '}
-        {siteName} API. To download them and check them against the manifest:
+        {siteName} API. To download them and check them against the manifest (the check uses{' '}
+        <code>jq</code>):
       </p>
       <pre className={archive.command}>
         {`curl -O ${base}comments.jsonl.gz
 curl -O ${base}communities.jsonl.gz
 curl -O ${base}manifest.json
-sha256sum comments.jsonl.gz communities.jsonl.gz
+jq -r '.files | to_entries[] | "\\(.value.sha256)  \\(.key)"' manifest.json | sha256sum -c -
 gunzip -c comments.jsonl.gz | head -n 1`}
       </pre>
       <p>
@@ -129,13 +130,14 @@ bitsocial daemon`}
           </pre>
         </li>
         <li>
-          Start the indexer. <code>config/communities.json</code> lists the boards it crawls; set{' '}
-          <code>SITE_URL</code> and <code>ALLOWED_ORIGINS</code> in <code>.env</code> to your own
-          domain.
+          Start the indexer. <code>config/communities.json</code> lists the boards it crawls. Copy{' '}
+          <code>.env.example</code> to <code>.env</code> and set <code>SITE_URL</code> and{' '}
+          <code>ALLOWED_ORIGINS</code> in it to your own domain.
           <pre className={archive.command}>
             {`git clone ${SOURCE_REPO}.git
 cd 5archive
-echo 'PKC_RPC_URL=ws://localhost:9138' > .env
+cp .env.example .env
+nano .env
 docker compose up -d
 curl http://127.0.0.1:4000/api/health`}
           </pre>
@@ -161,35 +163,58 @@ INDEXER_API=http://127.0.0.1:4000 npm start`}
         already gone before then exist only in {siteName}&apos;s snapshot, and the indexer cannot load
         a snapshot yet, so keep the snapshot files next to your copy.
       </p>
-      <p>
-        You can also build on the API without running anything: <a href={`${apiBase}/api/health`}>{apiBase}</a>{' '}
-        serves the same data as JSON to your own server or scripts. The endpoints are listed in the{' '}
-        <a href={`${INDEXER_REPO}#api`}>bitsocial-indexer README</a>.
-      </p>
+      {publicApiBase ? (
+        <p>
+          You can also build on the API without running anything:{' '}
+          <a href={`${publicApiBase}/api/health`}>{publicApiBase}</a> serves the same data as JSON to
+          your own server or scripts. The endpoints are listed in the{' '}
+          <a href={`${INDEXER_REPO}#api`}>bitsocial-indexer README</a>.
+        </p>
+      ) : null}
     </InfoBox>
   );
 }
 
+// What upstream boards do (the 48-hour purge, the December upgrade) is only
+// stated on an instance that names its upstream; a plain indexer stays neutral.
 function ArchivedOrDeleted() {
-  const upstream = upstreamName || 'its board';
+  const board = hasUpstream ? upstreamName : 'its board';
   return (
     <InfoBox id="archived-or-deleted" title="Why is a thread marked Archived or Deleted?">
       <p>
-        <b>Archived</b>: {upstream} archived the thread, which happens when it falls off the
-        board&apos;s last page or reaches the bump limit. Archived threads are purged from {upstream}{' '}
-        48 hours later. The copy here stays.
+        <b>Archived</b>: {board} archived the thread.
+        {hasUpstream ? (
+          <>
+            {' '}
+            That happens when it falls off the board&apos;s last page or reaches the bump limit, and
+            archived threads are purged from {upstreamName} 48 hours later.
+          </>
+        ) : null}{' '}
+        The copy here stays.
       </p>
       <p>
-        <b>Deleted</b>: the thread left {upstream} without being archived first. A moderator purged
-        it, the board has no archive and deletes threads instead, or a Bitsocial software upgrade
-        removed it. On 9 December 2026, an upgrade of the node that hosts most 5chan boards deleted
-        every thread made there before about mid-April 2026, because those posts used an older format
-        that the new version no longer accepts. The copy here stays.
+        <b>Deleted</b>: the thread left {board} without being archived first. A moderator purged it,
+        the board has no archive and deletes threads instead, or a Bitsocial software upgrade
+        removed it.
+        {hasUpstream ? (
+          <>
+            {' '}
+            On 9 December 2026, an upgrade of the node that hosts most {upstreamName} boards deleted
+            every thread made there before about mid-April 2026, because those posts used an older
+            format that the new version no longer accepts.
+          </>
+        ) : null}{' '}
+        The copy here stays.
       </p>
       <p>
-        &quot;Archived from {upstream} on&quot; under a thread is the date {siteName} first saved it,
-        not the date it left {upstream}. Single posts that a moderator removed or their author
-        deleted are shown as placeholders without their content.
+        {hasUpstream ? (
+          <>
+            &quot;Archived from {upstreamName} on&quot; under a thread is the date {siteName} first
+            saved it, not the date it left {upstreamName}.{' '}
+          </>
+        ) : null}
+        Single posts that a moderator removed or their author deleted are shown as placeholders
+        without their content.
       </p>
     </InfoBox>
   );

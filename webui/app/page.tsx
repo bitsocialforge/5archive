@@ -151,7 +151,8 @@ function DownloadBox() {
   return (
     <div className={styles.box}>
       <div className={styles.boxBar}>
-        <h2 className="capitalize">Download the archive</h2>
+        {/* Without published snapshots there is nothing to download, only a copy to run. */}
+        <h2 className="capitalize">{base ? 'Download the archive' : 'Run your own copy'}</h2>
       </div>
       <div className={`${styles.boxContent} ${archive.downloadBox}`}>
         {base ? (
@@ -162,7 +163,7 @@ function DownloadBox() {
             <a href={`${base}manifest.json`}>manifest.json</a>.{' '}
           </>
         ) : null}
-        Anyone can run their own copy of {siteName}. The <Link href="/faq#download">FAQ</Link> explains how to{' '}
+        Anyone can run their own copy of {siteName}. The <Link href={base ? '/faq#download' : '/faq#run-your-own'}>FAQ</Link> explains how to{' '}
         {base ? 'download and check the files, and how to ' : ''}
         <Link href="/faq#run-your-own">set up your own archive</Link>.
       </div>

@@ -37,12 +37,17 @@ const PRIVATE_SUFFIXES = ['.localhost', '.local', '.internal', '.lan', '.home.ar
  */
 export function publicApiUrl(base: string): string | null {
   try {
-    const { protocol, hostname } = new URL(base);
+    const url = new URL(base);
+    // A trailing dot names the same host: "archive.local." is "archive.local".
+    const hostname = url.hostname.replace(/\.$/, '');
     // WHATWG URL normalises IPv4 forms to dotted decimal and brackets IPv6.
     const ipLiteral = hostname.startsWith('[') || /^\d+\.\d+\.\d+\.\d+$/.test(hostname);
     const privateName =
       hostname === 'localhost' || !hostname.includes('.') || PRIVATE_SUFFIXES.some((suffix) => hostname.endsWith(suffix));
-    return protocol === 'https:' && !ipLiteral && !privateName ? base.replace(/\/+$/, '') : null;
+    // An API that needs credentials is not public, and they must never be shown.
+    if (url.protocol !== 'https:' || url.username || url.password || ipLiteral || privateName) return null;
+    // Origin and path only: a query or fragment can carry a key and is no part of the address.
+    return `${url.origin}${url.pathname}`.replace(/\/+$/, '');
   } catch {
     return null;
   }

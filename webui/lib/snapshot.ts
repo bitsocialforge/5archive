@@ -17,6 +17,9 @@ export interface SnapshotManifest {
 
 const isCount = (value: unknown): value is number => typeof value === 'number' && Number.isInteger(value) && value >= 0;
 
+/** The latest second a Date can hold (8.64e15 ms); past it, formatting the date throws. */
+const MAX_DATE_SECONDS = 8_640_000_000_000;
+
 /** The snapshot directory as a base URL, always ending in `/` so file names resolve inside it. */
 export const snapshotBase = (url: string) => url.replace(/\/*$/, '/');
 
@@ -27,7 +30,7 @@ export const snapshotBase = (url: string) => url.replace(/\/*$/, '/');
  */
 export function parseSnapshotManifest(value: unknown, baseUrl: string): SnapshotManifest | null {
   if (!isRecord(value) || value.format !== 'bitsocial-indexer-snapshot' || value.version !== 1) return null;
-  if (!isCount(value.created_at) || !isRecord(value.files)) return null;
+  if (!isCount(value.created_at) || value.created_at > MAX_DATE_SECONDS || !isRecord(value.files)) return null;
   const files: SnapshotFile[] = [];
   for (const [name, file] of Object.entries(value.files)) {
     if (!/^[\w.-]+$/.test(name) || !isRecord(file) || !isCount(file.records) || !isCount(file.bytes)) return null;

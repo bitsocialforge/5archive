@@ -33,6 +33,8 @@ test('refuses other formats, versions and malformed files', () => {
     { ...manifest, format: 'other' },
     { ...manifest, version: 2 },
     { ...manifest, created_at: '2026-12-17' },
+    { ...manifest, created_at: 8_640_000_000_001 },
+    { ...manifest, created_at: Number.MAX_SAFE_INTEGER },
     { ...manifest, files: [] },
     { ...manifest, files: { 'comments.jsonl.gz': { records: -1, bytes: 1 } } },
     { ...manifest, files: { '../escape': { records: 1, bytes: 1 } } },

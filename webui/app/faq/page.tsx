@@ -85,8 +85,7 @@ function Download({ manifest }: { manifest: SnapshotManifest | null }) {
         {`curl -O ${base}comments.jsonl.gz
 curl -O ${base}communities.jsonl.gz
 curl -O ${base}manifest.json
-jq -r '.files | to_entries[] | "\\(.value.sha256)  \\(.key)"' manifest.json | sha256sum -c -
-gunzip -c comments.jsonl.gz | head -n 1`}
+jq -r '.files | to_entries[] | "\\(.value.sha256)  \\(.key)"' manifest.json | sha256sum -c - && gunzip -c comments.jsonl.gz | head -n 1`}
       </pre>
       <p>
         Each new snapshot replaces the previous one, so download it on a schedule if you want to

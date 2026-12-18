@@ -8,7 +8,7 @@ import { ThemeRoot } from '@/components/chan/ThemeRoot';
 import { formatDate } from '@/lib/format';
 import { publicApiBase } from '@/lib/api';
 import { hasUpstream, siteName, siteTitle, snapshotsUrl, upstreamName } from '@/lib/site';
-import { formatBytes, getSnapshotManifest, snapshotBase, type SnapshotManifest } from '@/lib/snapshot';
+import { formatBytes, getSnapshotManifest, shellWord, snapshotBase, type SnapshotManifest } from '@/lib/snapshot';
 import { goneFrom, goneLabel } from '@/lib/thread-status';
 import { multiboardTheme } from '@/lib/theme';
 import archive from '@/styles/archive.module.css';
@@ -101,6 +101,12 @@ jq -r '.files | to_entries[] | "\\(.value.sha256)  \\(.key)"' manifest.json | sh
 
 function RunYourOwn() {
   const upstream = upstreamName || 'the boards';
+  // A new copy starts from this archive's latest snapshot when it publishes one.
+  const snapshot = snapshotsUrl ? snapshotBase(snapshotsUrl) : '';
+  // The trailing && keeps the indexer from starting after a failed import.
+  const importLine = snapshot
+    ? `\ndocker compose run --rm server node dist/import-snapshot.js ${shellWord(snapshot)} &&`
+    : '';
   return (
     <InfoBox id="run-your-own" title="How do I run my own archive?">
       <p>
@@ -139,7 +145,7 @@ bitsocial daemon`}
             {`git clone ${SOURCE_REPO}.git
 cd 5archive
 cp .env.example .env
-nano .env
+nano .env${importLine}
 docker compose up -d
 curl http://127.0.0.1:4000/api/health`}
           </pre>
@@ -160,11 +166,19 @@ INDEXER_API=http://127.0.0.1:4000 npm start`}
         <a href={`${SOURCE_REPO}/blob/master/DEPLOY.md`}>DEPLOY.md</a> covers the rest of a public
         setup: TLS, DNS, hosting the web UI and publishing your own daily snapshots.
       </p>
-      <p>
-        A new copy starts empty and archives {upstream} from the day it starts. Threads that were
-        already gone before then exist only in {siteName}&apos;s snapshot, and the indexer cannot load
-        a snapshot yet, so keep the snapshot files next to your copy.
-      </p>
+      {snapshot ? (
+        <p>
+          The <code>import-snapshot</code> line loads {siteName}&apos;s latest snapshot into the new
+          database, so your copy also keeps the threads that are already gone from {upstream}. Without
+          it, a new copy archives {upstream} only from the day it starts. The import checks every file
+          against the snapshot&apos;s manifest and refuses a database that already holds anything, so it
+          has to run before the first <code>docker compose up</code>. If it fails, the{' '}
+          <code>&amp;&amp;</code> keeps the indexer from starting. A failed import leaves the database
+          empty, so you can fix the cause and run both lines again.
+        </p>
+      ) : (
+        <p>A new copy starts empty and archives {upstream} from the day it starts.</p>
+      )}
       {publicApiBase ? (
         <p>
           You can also build on the API without running anything:{' '}

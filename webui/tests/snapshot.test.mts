@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { test } from 'node:test';
-import { formatBytes, parseSnapshotManifest, snapshotBase } from '../lib/snapshot.ts';
+import { formatBytes, parseSnapshotManifest, shellWord, snapshotBase } from '../lib/snapshot.ts';
 
 const BASE = 'https://api.example.org/snapshots/latest';
 const manifest = {
@@ -48,4 +49,18 @@ test('formats sizes in decimal units', () => {
   assert.equal(formatBytes(2_238), '2.2 kB');
   assert.equal(formatBytes(4_860_478), '4.9 MB');
   assert.equal(formatBytes(71_561_848), '72 MB');
+});
+
+test('a snapshot URL reaches the shell as one unchanged word', () => {
+  const plain = 'https://api.example.org/snapshots/latest/';
+  assert.equal(shellWord(plain), plain);
+  for (const url of [
+    plain,
+    'https://api.example.org/snapshots/a&b/',
+    "https://api.example.org/it's here/",
+    'https://api.example.org/$HOME/`id`/?x=*;',
+  ]) {
+    const echoed = execFileSync('sh', ['-c', `printf %s ${shellWord(url)}`], { encoding: 'utf8' });
+    assert.equal(echoed, url);
+  }
 });

@@ -27,6 +27,13 @@ test('the snapshot download commands stop at the first failure', () => {
   for (const line of lines.slice(0, -1)) assert.match(line, /&&$/, line);
 });
 
+test('the snapshot import has to succeed before the indexer starts', () => {
+  // The importer refuses a database that holds anything. An indexer started
+  // after a failed import would fill the database and rule out a retry.
+  assert.match(faq, /import-snapshot\.js \$\{shellWord\(snapshot\)\} &&`/);
+  assert.match(faq, /\$\{importLine\}\ndocker compose up -d\n/);
+});
+
 test('the env file the FAQ tells readers to copy exists', () => {
   assert.match(faq, /cp \.env\.example \.env/);
   assert.ok(existsSync(new URL('.env.example', root)));

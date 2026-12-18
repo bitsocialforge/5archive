@@ -24,6 +24,13 @@ const MAX_DATE_SECONDS = 8_640_000_000_000;
 export const snapshotBase = (url: string) => url.replace(/\/*$/, '/');
 
 /**
+ * A value as one shell word, for commands readers paste. It is quoted only
+ * when the shell would split or expand it, so ordinary URLs print as they are.
+ */
+export const shellWord = (value: string) =>
+  /^[\w@%+=:,./-]+$/.test(value) ? value : `'${value.replace(/'/g, `'\\''`)}'`;
+
+/**
  * Validate the engine's snapshot manifest (`bitsocial-indexer-snapshot`,
  * version 1). Anything else, including a newer format, is treated as unknown
  * rather than half-read.

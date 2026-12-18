@@ -8,7 +8,7 @@ import { ThemeRoot } from '@/components/chan/ThemeRoot';
 import { formatDate } from '@/lib/format';
 import { publicApiBase } from '@/lib/api';
 import { hasUpstream, siteName, siteTitle, snapshotsUrl, upstreamName } from '@/lib/site';
-import { formatBytes, getSnapshotManifest, snapshotBase, type SnapshotManifest } from '@/lib/snapshot';
+import { formatBytes, getSnapshotManifest, shellWord, snapshotBase, type SnapshotManifest } from '@/lib/snapshot';
 import { goneFrom, goneLabel } from '@/lib/thread-status';
 import { multiboardTheme } from '@/lib/theme';
 import archive from '@/styles/archive.module.css';
@@ -103,7 +103,10 @@ function RunYourOwn() {
   const upstream = upstreamName || 'the boards';
   // A new copy starts from this archive's latest snapshot when it publishes one.
   const snapshot = snapshotsUrl ? snapshotBase(snapshotsUrl) : '';
-  const importLine = snapshot ? `\ndocker compose run --rm server node dist/import-snapshot.js ${snapshot}` : '';
+  // The trailing && keeps the indexer from starting after a failed import.
+  const importLine = snapshot
+    ? `\ndocker compose run --rm server node dist/import-snapshot.js ${shellWord(snapshot)} &&`
+    : '';
   return (
     <InfoBox id="run-your-own" title="How do I run my own archive?">
       <p>
@@ -166,10 +169,12 @@ INDEXER_API=http://127.0.0.1:4000 npm start`}
       {snapshot ? (
         <p>
           The <code>import-snapshot</code> line loads {siteName}&apos;s latest snapshot into the new
-          database, so your copy also keeps the threads that are already gone from {upstream}. It
-          checks every file against the snapshot&apos;s manifest and refuses a database that already
-          holds anything, so run it before the first <code>docker compose up</code>. Without it, a new
-          copy archives {upstream} only from the day it starts.
+          database, so your copy also keeps the threads that are already gone from {upstream}. Without
+          it, a new copy archives {upstream} only from the day it starts. The import checks every file
+          against the snapshot&apos;s manifest and refuses a database that already holds anything, so it
+          has to run before the first <code>docker compose up</code>. If it fails, the{' '}
+          <code>&amp;&amp;</code> keeps the indexer from starting. A failed import leaves the database
+          empty, so you can fix the cause and run both lines again.
         </p>
       ) : (
         <p>A new copy starts empty and archives {upstream} from the day it starts.</p>

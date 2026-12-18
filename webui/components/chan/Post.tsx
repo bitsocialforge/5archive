@@ -15,6 +15,7 @@ import {
   type PostView,
 } from '@/lib/post';
 import type { ThreadLinks } from '@/lib/thread';
+import { goneLabel, threadStatus } from '@/lib/thread-status';
 import archive from '@/styles/archive.module.css';
 import styles from '@/styles/5chan/post.module.css';
 import { Markdown, QuoteLink } from './Markdown';
@@ -115,8 +116,22 @@ function PostNumber({ view }: { view: PostView }) {
   );
 }
 
+const STATUS_ICON = {
+  archived: {
+    src: '/assets/icons/archived.gif',
+    alt: 'Archived',
+    // Also an older engine's archived thread, whose upstream status is unknown.
+    title: 'Archived — no longer live upstream, preserved by this archive',
+  },
+  gone: {
+    src: '/assets/icons/gone.svg',
+    alt: goneLabel,
+    title: `${goneLabel} — it left without being archived; preserved by this archive`,
+  },
+} as const;
+
 function StateIcons({ view }: { view: PostView }) {
-  const archived = !view.isReply && view.comment.archived === 1;
+  const status = view.isReply ? 'live' : threadStatus(view.comment);
   return (
     <>
       {view.pinned ? (
@@ -131,16 +146,10 @@ function StateIcons({ view }: { view: PostView }) {
           <img src="/assets/icons/closed.gif" alt="Closed" title="Closed" width={16} height={16} />
         </span>
       ) : null}
-      {archived ? (
+      {status !== 'live' ? (
         <span className={`${styles.closedIconWrapper} ${view.locked || view.pinned ? styles.addPaddingInBetween : styles.addPaddingBeforeReply}`}>
           {/* eslint-disable-next-line @next/next/no-img-element -- 16px pixel icon */}
-          <img
-            src="/assets/icons/archived.gif"
-            alt="Archived"
-            title="Archived — no longer live upstream, preserved by this archive"
-            width={16}
-            height={16}
-          />
+          <img {...STATUS_ICON[status]} width={16} height={16} />
         </span>
       ) : null}
     </>

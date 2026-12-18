@@ -179,10 +179,10 @@ export function LegalMeta() {
         </a>
       </span>
       <span className={archive.legalLinks}>
-        <Link href="/legal">Legal</Link> •{' '}
+        <Link href="/faq">FAQ</Link> • <Link href="/legal">Legal</Link> •{' '}
         {snapshotsUrl ? (
           <>
-            <Link href="/legal#snapshots">Snapshots</Link> •{' '}
+            <Link href="/faq#download">Download archive</Link> •{' '}
           </>
         ) : null}
         <a href="https://github.com/bitsocialforge/5archive" rel="noopener noreferrer">

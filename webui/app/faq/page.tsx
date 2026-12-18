@@ -101,6 +101,9 @@ jq -r '.files | to_entries[] | "\\(.value.sha256)  \\(.key)"' manifest.json | sh
 
 function RunYourOwn() {
   const upstream = upstreamName || 'the boards';
+  // A new copy starts from this archive's latest snapshot when it publishes one.
+  const snapshot = snapshotsUrl ? snapshotBase(snapshotsUrl) : '';
+  const importLine = snapshot ? `\ndocker compose run --rm server node dist/import-snapshot.js ${snapshot}` : '';
   return (
     <InfoBox id="run-your-own" title="How do I run my own archive?">
       <p>
@@ -139,7 +142,7 @@ bitsocial daemon`}
             {`git clone ${SOURCE_REPO}.git
 cd 5archive
 cp .env.example .env
-nano .env
+nano .env${importLine}
 docker compose up -d
 curl http://127.0.0.1:4000/api/health`}
           </pre>
@@ -160,11 +163,17 @@ INDEXER_API=http://127.0.0.1:4000 npm start`}
         <a href={`${SOURCE_REPO}/blob/master/DEPLOY.md`}>DEPLOY.md</a> covers the rest of a public
         setup: TLS, DNS, hosting the web UI and publishing your own daily snapshots.
       </p>
-      <p>
-        A new copy starts empty and archives {upstream} from the day it starts. Threads that were
-        already gone before then exist only in {siteName}&apos;s snapshot, and the indexer cannot load
-        a snapshot yet, so keep the snapshot files next to your copy.
-      </p>
+      {snapshot ? (
+        <p>
+          The <code>import-snapshot</code> line loads {siteName}&apos;s latest snapshot into the new
+          database, so your copy also keeps the threads that are already gone from {upstream}. It
+          checks every file against the snapshot&apos;s manifest and refuses a database that already
+          holds anything, so run it before the first <code>docker compose up</code>. Without it, a new
+          copy archives {upstream} only from the day it starts.
+        </p>
+      ) : (
+        <p>A new copy starts empty and archives {upstream} from the day it starts.</p>
+      )}
       {publicApiBase ? (
         <p>
           You can also build on the API without running anything:{' '}

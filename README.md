@@ -1,34 +1,50 @@
-# 5archive
+<h1 align="center">
+  <a href="https://5archive.org/">
+    <picture>
+      <source media="(prefers-reduced-motion: no-preference)" srcset="docs/readme/5archive.svg#file">
+      <img src="docs/readme/5archive.svg" alt="5archive" width="100%">
+    </picture>
+  </a>
+</h1>
 
-The permanent public archive and search engine for [5chan](https://5chan.app)
-boards — **[5archive.org](https://5archive.org)**, a
-[Bitsocial Forge](https://bitsocialforge.com) product.
+<p align="center">A searchable record of <a href="https://5chan.app">5chan</a> threads and replies.</p>
 
-5chan purges archived threads 48 hours after archival. 5archive crawls every
-5chan board continuously, so threads that vanish upstream stay readable — and
-searchable — here forever. Server-rendered pages give 5chan content what the
-network itself can't: SEO and permanence.
+<p align="center">
+  <strong><a href="https://5archive.org/search">Search the archive</a></strong> ·
+  <a href="https://5archive.org/all">All boards</a> ·
+  <a href="https://5archive.org/faq#download">Daily snapshot</a> ·
+  <a href="#local-development">Run locally</a>
+</p>
 
-5chan embeds this instance's API to power in-app search (a `/search/` board).
+5chan purges threads 48 hours after archiving them. 5archive keeps a
+read-only copy, so you can still find a reply by a few words you remember.
 
-This is the public source repository for the full 5archive app: the frontend
-(`webui/`, a vendored fork of the engine's web UI) plus deploy config, the
-board list, and deploy docs. The API/crawler is the open
-[`bitsocial-indexer`](https://github.com/bitsocialnet/bitsocial-indexer) engine
-(GPL-3.0-or-later) — that part is **not** forked; Docker pulls its published
-image, pinned to a release tag.
+Try [searching `/q/` for “session”](https://5archive.org/search?q=session&board=q). The word appears
+in reply **No. 44**. The original post above it explains the problem.
+
+[![A search for “session” on /q/ shows the Refreshing Boards post and reply No. 44 below it](docs/readme/search.png)](https://5archive.org/search?q=session&board=q)
+
+<details>
+<summary>Read the archived thread with all three replies</summary>
+
+[![The archived Refreshing Boards thread with the original screenshot, quoted replies and a link back to 5chan](docs/readme/thread.png)](https://5archive.org/q/thread/QmbERwwYfF79aaBo6Sk3NQLXYu48rFSy6SFP1mLKue8Grt)
+
+[Open the thread on 5archive](https://5archive.org/q/thread/QmbERwwYfF79aaBo6Sk3NQLXYu48rFSy6SFP1mLKue8Grt) · [How thread labels work](https://5archive.org/faq#archived-or-gone)
+
+</details>
 
 ## Open source, centralized service
 
-5archive is centralized in operation: Bitsocial Forge runs the crawler, index,
-API, and public website. Its source is open because the archive is
-infrastructure for the Bitsocial ecosystem, not a proprietary data moat. The
-GPL-licensed code and reproducible configuration make it easier to launch
-independent mirrors, forks, alternative frontends, and related side projects.
+[Bitsocial Forge](https://bitsocialforge.com) runs the crawler, index, API
+and public website. The crawler follows the 5chan board directory. Search
+engines can index the server-rendered pages, and 5chan uses the same API for
+its `/search/` board.
 
-That is the useful role of Bitsocial Forge here: run dependable centralized
-infrastructure where it helps, while publishing the implementation so others
-can reproduce and extend it. In the Forge's words: **accelerate Bitsocial**.
+You can [run a mirror](https://5archive.org/faq#run-your-own) or build another
+frontend. This repo contains the [web UI](webui/), board list and
+[deployment instructions](DEPLOY.md). Docker pulls a pinned release of
+[`bitsocial-indexer`](https://github.com/bitsocialnet/bitsocial-indexer)
+(GPL-3.0-or-later) for the API and crawler.
 
 ## Architecture
 

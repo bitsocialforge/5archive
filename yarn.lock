@@ -9,16 +9,16 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "5archive@workspace:."
   dependencies:
-    portless: "npm:0.11.1"
+    portless: "npm:0.19.0"
   dependenciesMeta:
     portless:
       optional: true
   languageName: unknown
   linkType: soft
 
-"portless@npm:0.11.1":
-  version: 0.11.1
-  resolution: "portless@npm:0.11.1"
+"portless@npm:0.19.0":
+  version: 0.19.0
+  resolution: "portless@npm:0.19.0"
   bin:
     portless: dist/cli.js
   conditions: (os=darwin | os=linux | os=win32)

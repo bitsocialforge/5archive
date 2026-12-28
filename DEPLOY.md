@@ -13,7 +13,7 @@ Prereqs: SSH access to `root@91.234.199.189`, Cloudflare access for the
 
 The production checkout uses `scp` for its small operational surface; no
 GitHub credential is required. The indexer engine is pulled as a public image
-from GHCR (`ghcr.io/bitsocialnet/bitsocial-indexer`), pinned to a release tag
+from GHCR (`ghcr.io/bitsocialnet/bitsocial-indexer`), pinned by release tag and digest
 in `docker-compose.yml` — the VPS never clones or builds the engine, and no
 registry login is needed.
 
@@ -86,9 +86,8 @@ Notes:
 - The container uses **host networking** (`network_mode: host`) so
   `ws://localhost:9138` reaches the daemon on the host's loopback; the API
   itself binds `127.0.0.1:4000` only (`HOST=127.0.0.1`).
-- The engine is whatever `image:` tag `docker-compose.yml` pins; nothing is
-  built on the VPS. `docker compose images` shows the tag actually running.
-  Upgrades are in §5.
+- Docker selects the engine by the digest in `docker-compose.yml`. Changing
+  only the tag leaves the old image in service. See §5 to check the running image.
 - `config/` is bind-mounted read-only into the container and is **not** part of
   the image: an image upgrade never changes it, and a changed config file must
   be `scp`'d to `/opt/5archive/config/` on its own. `communities.json` needs
@@ -202,9 +201,35 @@ and, where noted, restart.
 | Takedown blocklist | Edit `config/blocklist.json` (see README), then `scp config/blocklist.json root@91.234.199.189:/opt/5archive/config/` — the engine watches the file and applies it within ~a minute, **no restart**. The copy also unpublishes and regenerates the snapshot (§6); check with `journalctl -u 5archive-snapshot.service -n 20` |
 | Snapshot job | `scp -r ops/snapshot root@91.234.199.189:/opt/5archive/ops/`; if a unit file changed, copy it to `/etc/systemd/system/` and `systemctl daemon-reload` |
 | NSFW overrides | Edit `config/nsfw-overrides.json` (JSON array, `[]` when empty), then `scp config/nsfw-overrides.json root@91.234.199.189:/opt/5archive/config/` — watched like the blocklist, **no restart** |
-| Engine (server) | Bump the `image:` tag in `docker-compose.yml` to the [release](https://github.com/bitsocialnet/bitsocial-indexer/tags) you want and commit, `scp docker-compose.yml root@91.234.199.189:/opt/5archive/`, then `ssh root@91.234.199.189 'cd /opt/5archive && docker compose pull && docker compose up -d'`. `docker compose images` confirms the running tag. The image is public — no `docker login` on the VPS |
+| Engine (server) | Update both the tag and digest as described below, commit, `scp docker-compose.yml root@91.234.199.189:/opt/5archive/`, then `ssh root@91.234.199.189 'cd /opt/5archive && docker compose pull && docker compose up -d'`. Verify the running image as shown below. |
 | Web UI | Edit `webui/` in this repo and push `master` for the normal Git-triggered production deployment. For a manual fallback, run `vercel deploy --prod` from `webui/`. Engine-webui upstream improvements are ported into `webui/` manually — there is no automatic sync. |
 | This repo's compose/env conventions | `scp docker-compose.yml` to `/opt/5archive/` and `docker compose up -d` |
+
+### Verify the engine image
+
+Before copying the Compose file, select a [release](https://github.com/bitsocialnet/bitsocial-indexer/releases)
+and inspect its tag. Use the top-level `Digest` of the index. Check it against
+the digest printed by that tag's successful `build-and-push` workflow. Replace
+both parts of `image:` with `ghcr.io/bitsocialnet/bitsocial-indexer:vX.Y.Z@sha256:…`.
+
+```bash
+docker buildx imagetools inspect ghcr.io/bitsocialnet/bitsocial-indexer:vX.Y.Z
+```
+
+After pulling and starting the service, compare the running container's image
+ID with the local image selected by the pinned digest. Run this from
+`/opt/5archive` on the VPS. A failed command or unequal IDs means the
+deployment has not been verified.
+
+```bash
+(
+  set -e
+  ref=$(docker compose config --images server)
+  expected=$(docker image inspect --format '{{.Id}}' "$ref")
+  running=$(docker inspect --format '{{.Image}}' "$(docker compose ps -q server)")
+  test -n "$expected" && test "$running" = "$expected"
+)
+```
 
 ## 6. Snapshots (api.5archive.org/snapshots/)
 

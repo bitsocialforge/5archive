@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { brandText, brandUrl, siteName } from '@/lib/site';
+import { brandText, brandUrl, siteName, snapshotsUrl } from '@/lib/site';
 import archive from '@/styles/archive.module.css';
 import blotter from '@/styles/5chan/board-blotter.module.css';
 import buttons from '@/styles/5chan/board-buttons.module.css';
@@ -179,7 +179,12 @@ export function LegalMeta() {
         </a>
       </span>
       <span className={archive.legalLinks}>
-        <Link href="/legal">Legal</Link> •{' '}
+        <Link href="/faq">FAQ</Link> • <Link href="/legal">Legal</Link> •{' '}
+        {snapshotsUrl ? (
+          <>
+            <Link href="/faq#download">Download archive</Link> •{' '}
+          </>
+        ) : null}
         <a href="https://github.com/bitsocialforge/5archive" rel="noopener noreferrer">
           Source code
         </a>

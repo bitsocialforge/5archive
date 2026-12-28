@@ -70,6 +70,14 @@
   color: var(--button-desktop-text-color-hover);
 }
 
+.closedNote {
+  display: block;
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--post-mobile-abbr-text-color);
+}
+
 @media (max-width: 640px) {
   .postFormDesktop {
     display: none;
@@ -145,6 +153,29 @@
   line-height: 1.5em;
 }
 
+.page ul,
+.page ol {
+  margin: 0 0 1em;
+  padding-left: 2em;
+}
+
+.page li {
+  margin-bottom: 0.35em;
+}
+
+/* Shell commands on text pages (FAQ). */
+.command {
+  margin: 0.35em 0 1em;
+  padding: 6px 8px;
+  overflow-x: auto;
+  font-family: monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre;
+  background-color: var(--code-block-background-color);
+  border: var(--code-block-border);
+}
+
 @media (max-width: 640px) {
   .page {
     padding: 10px;
@@ -205,4 +236,14 @@
 
 :global(.yotsuba-b) .directoryRowOdd td {
   background: #e0e5f6;
+}
+
+/* The home page's "Download the archive" box: boxContent leaves no bottom padding for its single paragraph. */
+.downloadBox {
+  padding-bottom: 0.5em;
+}
+
+/* Thread stats label ("No longer on 5chan"), inside 5chan's capitalized board-buttons bar. */
+.statsLabel {
+  text-transform: none;
 }

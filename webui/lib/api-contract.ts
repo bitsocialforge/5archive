@@ -9,6 +9,7 @@ const isNullableNumber = (value: unknown): value is number | null => value === n
 const isNullableString = (value: unknown): value is string | null => value === null || typeof value === 'string';
 const isFlag = (value: unknown): value is 0 | 1 => value === 0 || value === 1;
 const optionalFlag = (value: Record<string, unknown>, key: string) => !(key in value) || isFlag(value[key]);
+const optionalNullableNumber = (value: Record<string, unknown>, key: string) => !(key in value) || isNullableNumber(value[key]);
 
 export function isCommunity(value: unknown): value is Community {
   return isRecord(value)
@@ -43,6 +44,8 @@ export function isComment(value: unknown): value is Comment {
     && isNumber(value.reply_count)
     && isNumber(value.indexed_at)
     && isFlag(value.archived)
+    && optionalFlag(value, 'upstream_archived')
+    && optionalNullableNumber(value, 'last_seen_at')
     && isFlag(value.removed)
     && isFlag(value.deleted)
     && isNullableString(value.mod_reason)

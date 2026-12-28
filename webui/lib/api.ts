@@ -35,6 +35,37 @@ const orNull = <T>(request: Promise<T>): Promise<T | null> => request.catch(() =
 
 export const apiBase = BASE;
 
+// Names that only resolve inside a network: never the address a visitor uses.
+const PRIVATE_SUFFIXES = ['.localhost', '.local', '.internal', '.lan', '.home.arpa'];
+
+/**
+ * `base` if a visitor can open it too: an https URL on a public domain name.
+ * INDEXER_API is the address this server fetches from, which on a mirror is
+ * often http://127.0.0.1:4000 and must never be shown as a link. IP literals
+ * are never shown either: a public API is served under a domain name, and a
+ * private address (192.168.x.x, 10.x.x.x) would be just as dead for visitors.
+ */
+export function publicApiUrl(base: string): string | null {
+  try {
+    const url = new URL(base);
+    // A trailing dot names the same host: "archive.local." is "archive.local".
+    const hostname = url.hostname.replace(/\.$/, '');
+    // WHATWG URL normalises IPv4 forms to dotted decimal and brackets IPv6.
+    const ipLiteral = hostname.startsWith('[') || /^\d+\.\d+\.\d+\.\d+$/.test(hostname);
+    const privateName =
+      hostname === 'localhost' || !hostname.includes('.') || PRIVATE_SUFFIXES.some((suffix) => hostname.endsWith(suffix));
+    // An API that needs credentials is not public, and they must never be shown.
+    if (url.protocol !== 'https:' || url.username || url.password || ipLiteral || privateName) return null;
+    // Origin and path only: a query or fragment can carry a key and is no part of the address.
+    return `${url.origin}${url.pathname}`.replace(/\/+$/, '');
+  } catch {
+    return null;
+  }
+}
+
+/** The API's public address, or null when this instance has none to show. */
+export const publicApiBase = publicApiUrl(BASE);
+
 // Strict lookups, for routes whose answer depends on whether a record exists
 // (thread and legacy redirects, ad-hoc boards, sitemaps): null means the indexer
 // has no such record, and an outage throws, so the route answers a retryable
@@ -50,6 +81,7 @@ export const getCommunities = (revalidate = 5) => orNull(loadCommunities(revalid
 export const getCommunity = (address: string, revalidate = 5) => orNull(findCommunity(address, revalidate));
 export const getPosts = (query = '', revalidate = 5) => orNull(loadPosts(query, revalidate));
 export const getThread = (cid: string, revalidate = 5) => orNull(findThread(cid, revalidate));
+
 export type SearchStatus = 'all' | 'active' | 'archived';
 
 // `nsfw` is always sent: the API excludes NSFW when the parameter is absent, so

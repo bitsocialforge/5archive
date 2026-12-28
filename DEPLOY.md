@@ -106,7 +106,17 @@ validate, then reload:
 # 5archive — 5chan archiver API/crawler (-> 127.0.0.1:4000)
 api.5archive.org {
 	encode zstd gzip
-	reverse_proxy 127.0.0.1:4000
+	# Public snapshots (DEPLOY.md §6)
+	redir /snapshots /snapshots/
+	handle_path /snapshots/* {
+		root * /srv/5archive-snapshots
+		file_server browse {
+			hide .*
+		}
+	}
+	handle {
+		reverse_proxy 127.0.0.1:4000
+	}
 }
 ```
 
@@ -157,6 +167,7 @@ webui reads** (`webui/lib/api.ts`, `webui/lib/site.ts`):
 | `BRAND_TEXT` | `A Bitsocial Forge product` | Footer attribution line |
 | `BRAND_URL` | `https://bitsocialforge.com` | Footer attribution link |
 | `CONTACT_EMAIL` | `abuse@5archive.org` | Takedown/abuse contact on the `/legal` page (content policy + takedown instructions, linked from the footer). |
+| `SNAPSHOTS_URL` | `https://api.5archive.org/snapshots/latest/` | Downloadable snapshot (§6). Adds the Snapshots section to `/legal` and a footer link; unset hides both. |
 | `SHOW_NSFW` | `true` | Search includes NSFW results. The UI sends this on every query; unset (= `false`, the code default) inherits the API's safe default and hides the boards that are NSFW by design (`/b/`, `/pol/`, `/wg/`…), which on an imageboard archive is a regression, not a safeguard. |
 | `UPSTREAM_NAME` | `5chan` | The live network this archive mirrors. Both `UPSTREAM_*` vars must be set or no links back to 5chan render at all. |
 | `UPSTREAM_URL` | `https://5chan.app` | Origin used to build those links (`#/<board>/thread/<cid>`). |
@@ -188,8 +199,49 @@ and, where noted, restart.
 | What changed | Do |
 |--------------|----|
 | Board list (5chan directories) | `node --experimental-strip-types scripts/build-communities.mts`, `scp -r config root@91.234.199.189:/opt/5archive/`, then `ssh root@91.234.199.189 'cd /opt/5archive && docker compose restart server'`. The same run rewrites `webui/lib/directories.json` (the directory-code URL map) — commit it and redeploy the web UI |
-| Takedown blocklist | Edit `config/blocklist.json` (see README), then `scp config/blocklist.json root@91.234.199.189:/opt/5archive/config/` — the engine watches the file and applies it within ~a minute, **no restart** |
+| Takedown blocklist | Edit `config/blocklist.json` (see README), then `scp config/blocklist.json root@91.234.199.189:/opt/5archive/config/` — the engine watches the file and applies it within ~a minute, **no restart**. The copy also unpublishes and regenerates the snapshot (§6); check with `journalctl -u 5archive-snapshot.service -n 20` |
+| Snapshot job | `scp -r ops/snapshot root@91.234.199.189:/opt/5archive/ops/`; if a unit file changed, copy it to `/etc/systemd/system/` and `systemctl daemon-reload` |
 | NSFW overrides | Edit `config/nsfw-overrides.json` (JSON array, `[]` when empty), then `scp config/nsfw-overrides.json root@91.234.199.189:/opt/5archive/config/` — watched like the blocklist, **no restart** |
 | Engine (server) | Bump the `image:` tag in `docker-compose.yml` to the [release](https://github.com/bitsocialnet/bitsocial-indexer/tags) you want and commit, `scp docker-compose.yml root@91.234.199.189:/opt/5archive/`, then `ssh root@91.234.199.189 'cd /opt/5archive && docker compose pull && docker compose up -d'`. `docker compose images` confirms the running tag. The image is public — no `docker login` on the VPS |
 | Web UI | Edit `webui/` in this repo and push `master` for the normal Git-triggered production deployment. For a manual fallback, run `vercel deploy --prod` from `webui/`. Engine-webui upstream improvements are ported into `webui/` manually — there is no automatic sync. |
 | This repo's compose/env conventions | `scp docker-compose.yml` to `/opt/5archive/` and `docker compose up -d` |
+
+## 6. Snapshots (api.5archive.org/snapshots/)
+
+A downloadable copy of the archive, produced by the engine's snapshot export
+(engine README, "Snapshots"): `comments.jsonl.gz`, `communities.jsonl.gz` and
+`manifest.json`, holding exactly what the API serves. `ops/snapshot/` runs it:
+
+- `5archive-snapshot.sh` runs the export in a one-off container of the pinned
+  server image (`docker compose run`), so it uses the live database and
+  `config/blocklist.json` with the same engine version as the server. The new
+  snapshot becomes `/srv/5archive-snapshots/latest` and every older one is
+  deleted. If the blocklist changed since the published snapshot, that snapshot
+  is unpublished **before** regenerating, so a failed run leaves no snapshot
+  rather than one with taken-down content in it.
+- `5archive-snapshot.timer` runs it daily at 04:20 UTC (plus up to 15 min).
+- `5archive-snapshot.path` runs it whenever `config/blocklist.json` changes, so
+  a takedown reaches the download within seconds of the `scp`.
+- Caddy serves `/srv/5archive-snapshots` under `/snapshots/` (vhost in §2).
+
+Install:
+
+```bash
+scp -r ops/snapshot root@91.234.199.189:/opt/5archive/ops/
+ssh root@91.234.199.189
+cp /opt/5archive/ops/snapshot/5archive-snapshot.{service,timer,path} /etc/systemd/system/
+systemctl daemon-reload
+systemctl start 5archive-snapshot.service      # first snapshot, ~5 s
+systemctl enable --now 5archive-snapshot.timer 5archive-snapshot.path
+```
+
+Verify:
+
+```bash
+journalctl -u 5archive-snapshot.service -n 20
+curl -s https://api.5archive.org/snapshots/latest/manifest.json
+systemctl list-timers 5archive-snapshot.timer
+```
+
+Content taken down after someone downloaded a snapshot stays in their copy;
+the `/legal` page says so.

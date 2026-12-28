@@ -1,0 +1,9 @@
+[Unit]
+Description=Regenerate the public 5archive snapshot when the takedown blocklist changes
+
+[Path]
+PathChanged=/opt/5archive/config/blocklist.json
+Unit=5archive-snapshot.service
+
+[Install]
+WantedBy=paths.target

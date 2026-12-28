@@ -27,6 +27,13 @@ export const brandUrl = process.env.BRAND_URL ?? '';
 export const contactEmail = process.env.CONTACT_EMAIL ?? '';
 
 /**
+ * Where this instance publishes its downloadable snapshot (the engine's
+ * `snapshot` export), e.g. https://api.5archive.org/snapshots/latest/. Unset =
+ * no snapshot section on /legal and no footer link.
+ */
+export const snapshotsUrl = process.env.SNAPSHOTS_URL ?? '';
+
+/**
  * Whether this instance's search returns NSFW results. `false` (the default)
  * matches the API's own safe default; an archive of boards that are NSFW by
  * design sets SHOW_NSFW=true. The UI always sends the value explicitly, so a

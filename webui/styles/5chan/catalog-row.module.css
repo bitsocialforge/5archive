@@ -73,6 +73,10 @@
   background-size: 16px 16px;
 }
 
+.threadIcons .goneIcon {
+  background-image: url("/assets/icons/gone.svg");
+}
+
 .mediaWrapper {
   background-color: var(--media-thumbnail-background-color);
   width: var(--width);

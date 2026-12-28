@@ -1,0 +1,10 @@
+[Unit]
+Description=Regenerate the public 5archive snapshot daily
+
+[Timer]
+OnCalendar=*-*-* 04:20:00 UTC
+RandomizedDelaySec=15m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

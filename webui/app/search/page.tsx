@@ -51,8 +51,7 @@ async function searchBoards(query: string, boards: string[] | undefined, page: n
 
 /**
  * Like 5chan's search view, a reply hit is shown inside its thread: the OP,
- * then the matching reply. Thread fetches are the same cached ones the thread
- * pages make.
+ * then the matching reply. These previews share the board view’s short cache.
  */
 async function resultThreads(posts: Comment[]): Promise<ThreadPreview[]> {
   return Promise.all(

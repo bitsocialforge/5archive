@@ -12,7 +12,7 @@ import { JsonLd } from '@/components/JsonLd';
 import { AnchorScroll, ReplyTarget } from '@/components/ReplyTarget';
 import { isTombstone } from '@/components/Tombstone';
 import { UpstreamProvenance, UpstreamThreadEnd, UpstreamThreadForm } from '@/components/Upstream';
-import { getCommunity, getThread } from '@/lib/api';
+import { findThread, getCommunity } from '@/lib/api';
 import { archivedBoards, boardPath, directoryForAddress, segmentForAddress, threadPath } from '@/lib/directories';
 import { excerpt } from '@/lib/format';
 import { threadGraph } from '@/lib/jsonld';
@@ -23,8 +23,8 @@ import { goneLabel, threadStatus, type ThreadStatus } from '@/lib/thread-status'
 import type { Comment, Thread as ThreadData } from '@/lib/types';
 import archive from '@/styles/archive.module.css';
 
-// Threads are archived content: cache the page, revalidate for late replies.
-export const revalidate = 5;
+// A cached rendered thread can outlive a takedown even if the API is fresh.
+export const revalidate = 0;
 
 type Params = { params: Promise<{ dir: string; cid: string }> };
 
@@ -40,7 +40,7 @@ function threadTitle(post: Comment): string {
  * A cid reached under the wrong directory segment redirects to its own board.
  */
 async function loadThread(cid: string): Promise<{ requestedPost: Comment; targetReplyCid?: string; thread: ThreadData } | null> {
-  const requestedThread = await getThread(cid);
+  const requestedThread = await findThread(cid);
   if (!requestedThread) return null;
 
   const requestedPost = requestedThread.post;
@@ -48,7 +48,7 @@ async function loadThread(cid: string): Promise<{ requestedPost: Comment; target
     return { requestedPost, thread: requestedThread };
   }
 
-  const rootThread = await getThread(requestedPost.post_cid);
+  const rootThread = await findThread(requestedPost.post_cid);
   if (!rootThread) return null;
 
   return { requestedPost, targetReplyCid: requestedPost.cid, thread: rootThread };

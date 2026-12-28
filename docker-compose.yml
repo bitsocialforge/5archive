@@ -15,7 +15,7 @@ services:
   server:
     # Pinned engine release, published by the engine's own CI
     # (.github/workflows/docker.yml). The package is public — no registry login.
-    image: ghcr.io/bitsocialnet/bitsocial-indexer:v0.8.0
+    image: ghcr.io/bitsocialnet/bitsocial-indexer:v0.8.1@sha256:992c2953df7d550e36af6ce4c09936f91223fab5d9926d36508e56a06c21dd23
     network_mode: host
     environment:
       # Bind: loopback only; Caddy is the public face.

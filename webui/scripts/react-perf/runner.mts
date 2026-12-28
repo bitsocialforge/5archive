@@ -221,6 +221,7 @@ async function runCase(browser: Browser, target: Target, scenario: Scenario, ori
 
 try {
   await withBrowser(packageRoot, !!options.headed, async (browser) => {
+    abort.signal.throwIfAborted();
     report.browser = await browser.version();
     if (command === 'selftest' || command === 'check') {
       process.stderr.write('[perf] Validating collector against React compatibility fixtures\n');
@@ -261,7 +262,9 @@ try {
         }
       }
     }
-  });
+  }, abort.signal);
+  // A signal during server or browser cleanup must not produce a successful report.
+  abort.signal.throwIfAborted();
   report.ok = command === 'selftest' ? !!report.selftest?.ok : report.cases.length > 0 && report.cases.every((result) => result.ok);
 } catch (error) {
   report.error = error instanceof Error ? error.stack || error.message : String(error);

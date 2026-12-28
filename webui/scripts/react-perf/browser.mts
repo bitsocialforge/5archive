@@ -55,7 +55,7 @@ export async function freePort() {
   return port;
 }
 
-export async function withBrowser<T>(packageRoot: string, headed: boolean, run: BrowserRun<T>): Promise<T> {
+export async function withBrowser<T>(packageRoot: string, headed: boolean, run: BrowserRun<T>, signal?: AbortSignal): Promise<T> {
   const driver = browserDriver();
   const { stdout } = await exec('git', ['rev-parse', '--show-toplevel'], { cwd: packageRoot });
   const repoRoot = stdout.trim();
@@ -87,10 +87,21 @@ export async function withBrowser<T>(packageRoot: string, headed: boolean, run: 
   let primaryError: unknown;
   let browser: Browser | undefined;
   try {
+    signal?.throwIfAborted();
     attempted = true;
-    const result = await exec('bash', [wrapper, 'open', session, 'about:blank', `--config=${config}`], { cwd: repoRoot, env, timeout: 60000 });
-    process.stderr.write(result.stdout);
-    browser = await driver.chromium.connectOverCDP(`http://127.0.0.1:${port}`);
+    const opening = exec('bash', [wrapper, 'open', session, 'about:blank', `--config=${config}`], { cwd: repoRoot, env, timeout: 60000 });
+    // The wrapper stops the launcher and closes its exact session on TERM.
+    // Wait for that cleanup before attempting another close in finally.
+    const stopOpening = () => opening.child.kill('SIGTERM');
+    signal?.addEventListener('abort', stopOpening, { once: true });
+    try {
+      const result = await opening;
+      process.stderr.write(result.stdout);
+    } finally {
+      signal?.removeEventListener('abort', stopOpening);
+    }
+    signal?.throwIfAborted();
+    browser = await driver.chromium.connectOverCDP(`http://127.0.0.1:${port}`, { timeout: 10000 });
     return await run(browser);
   } catch (error) {
     primaryError = error;

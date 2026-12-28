@@ -81,7 +81,8 @@ export const getHealth = () => orNull(load('/api/health', isHealth, 60));
 export const getCommunities = (revalidate = 5) => orNull(loadCommunities(revalidate));
 export const getCommunity = (address: string, revalidate = 5) => orNull(findCommunity(address, revalidate));
 export const getPosts = (query = '', revalidate = 5) => orNull(loadPosts(query, revalidate));
-export const getThread = (cid: string, revalidate?: number) => orNull(findThread(cid, revalidate));
+// Board and search previews fetch many threads per render. Keep their short cache.
+export const getThread = (cid: string, revalidate = 5) => orNull(findThread(cid, revalidate));
 
 export type SearchStatus = 'all' | 'active' | 'archived';
 

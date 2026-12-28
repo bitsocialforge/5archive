@@ -18,7 +18,7 @@ export interface ThreadPreview {
 
 /**
  * Board-page threads with 5chan's reply previews. Each thread's replies come
- * from its own (cached) thread fetch — the same one its thread page makes —
+ * from a thread fetch cached for five seconds,
  * never from the OP's embedded reply pages (see lib/post.ts). A thread whose
  * fetch fails still lists, without its preview.
  */

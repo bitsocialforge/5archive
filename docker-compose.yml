@@ -2,8 +2,8 @@
 #
 # Runs only the `server` half of the public `bitsocial-indexer` engine, pulled
 # as a pinned image from GHCR — no engine code lives in this repo and nothing
-# is built here. To upgrade, bump the `image:` tag below to the engine release
-# you want, then `docker compose pull && docker compose up -d` (see DEPLOY.md).
+# is built here. To upgrade, change the tag and manifest digest together.
+# See DEPLOY.md for the release lookup and running image check.
 # The web UI is a separate Vercel deployment of the engine's `webui/` (see
 # DEPLOY.md).
 #

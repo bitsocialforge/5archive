@@ -229,10 +229,9 @@ cd webui && vercel deploy --prod --yes
   file as `former` (never delete them by hand: their thread URLs depend on it);
   the crawl set in `config/communities.json` follows the current lists only.
   `node --experimental-strip-types --test --test-concurrency=1 scripts/directory-history.test.mts` covers the merge.
-- **Update the engine (API/crawler):** bump the `image:` tag in
-  `docker-compose.yml` to the `bitsocial-indexer` release you want, scp the
-  file to the VPS, then `docker compose pull && docker compose up -d`. The tag
-  is pinned, so nothing moves until you change it.
+- **Update the engine (API/crawler)** by changing both the release tag and the
+  manifest digest in `docker-compose.yml`. Docker pulls by digest. Follow the
+  [upgrade instructions](DEPLOY.md#verify-the-engine-image) to check the running image.
 - **Update the web UI:** edit `webui/` in this repo, then
   `vercel deploy --prod` from `webui/`. Upstream engine-webui improvements are
   ported into `webui/` manually.

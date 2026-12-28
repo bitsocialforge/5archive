@@ -23,8 +23,8 @@ import { goneLabel, threadStatus, type ThreadStatus } from '@/lib/thread-status'
 import type { Comment, Thread as ThreadData } from '@/lib/types';
 import archive from '@/styles/archive.module.css';
 
-// Threads are archived content: cache the page, revalidate for late replies.
-export const revalidate = 5;
+// A cached rendered thread can outlive a takedown even if the API is fresh.
+export const revalidate = 0;
 
 type Params = { params: Promise<{ dir: string; cid: string }> };
 

@@ -72,7 +72,8 @@ export const publicApiBase = publicApiUrl(BASE);
 // 5xx instead of a 404 or an emptied sitemap.
 export const findCommunity = (address: string, revalidate = 5) =>
   find(`/api/communities/${encodeURIComponent(address)}`, isCommunity, revalidate);
-export const findThread = (cid: string, revalidate = 5) => find(`/api/posts/${encodeURIComponent(cid)}`, isThread, revalidate);
+// A stale-while-revalidate hit could show the old body after an operator takedown.
+export const findThread = (cid: string, revalidate?: number) => find(`/api/posts/${encodeURIComponent(cid)}`, isThread, revalidate);
 export const loadCommunities = (revalidate = 5) => load('/api/communities', isCommunities, revalidate);
 export const loadPosts = (query = '', revalidate = 5) => load(`/api/posts${query}`, isPostPage, revalidate);
 
@@ -80,7 +81,7 @@ export const getHealth = () => orNull(load('/api/health', isHealth, 60));
 export const getCommunities = (revalidate = 5) => orNull(loadCommunities(revalidate));
 export const getCommunity = (address: string, revalidate = 5) => orNull(findCommunity(address, revalidate));
 export const getPosts = (query = '', revalidate = 5) => orNull(loadPosts(query, revalidate));
-export const getThread = (cid: string, revalidate = 5) => orNull(findThread(cid, revalidate));
+export const getThread = (cid: string, revalidate?: number) => orNull(findThread(cid, revalidate));
 
 export type SearchStatus = 'all' | 'active' | 'archived';
 

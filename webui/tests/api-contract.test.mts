@@ -116,6 +116,10 @@ test('strict lookups tell a missing record from an unavailable indexer', async (
   }
 
   fetchMock.mock.mockImplementation(async () => Response.json({ post, replies: [] }));
+  for (const read of [findThread, getThread]) {
+    assert.deepEqual(await read('post-cid'), { post, replies: [] });
+    assert.deepEqual(fetchMock.mock.calls.at(-1)?.arguments[1], { cache: 'no-store' });
+  }
   assert.deepEqual(await findThread('post-cid', 45), { post, replies: [] });
   assert.deepEqual(fetchMock.mock.calls.at(-1)?.arguments[1], { next: { revalidate: 45 } });
   fetchMock.mock.mockImplementation(async () => Response.json({ communities: [community] }));
